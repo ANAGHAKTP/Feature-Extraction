@@ -52,9 +52,12 @@ def process_route():
         return health_check()
     return process_image()
 
-def encode_image(image):
+def encode_image(image, ext='.png', params=None):
     """Encode image to base64 string."""
-    _, buffer = cv2.imencode('.png', image)
+    if params:
+        _, buffer = cv2.imencode(ext, image, params)
+    else:
+        _, buffer = cv2.imencode(ext, image)
     return base64.b64encode(buffer).decode('utf-8')
 
 def process_image():
@@ -83,12 +86,14 @@ def process_image():
         cv2.drawContours(contour_image, contours, -1, (0, 255, 0), 2)
 
         # Convert to base64
-        original_b64 = encode_image(original_image)
-        edges_b64 = encode_image(edges)
-        contours_b64 = encode_image(contour_image)
+        # Original is a photograph, WebP offers better compression
+        original_b64 = encode_image(original_image, ext='.webp', params=[cv2.IMWRITE_WEBP_QUALITY, 80])
+        # Edges and contours are line-art, PNG is better
+        edges_b64 = encode_image(edges, ext='.png')
+        contours_b64 = encode_image(contour_image, ext='.png')
 
         return jsonify({
-            'original': f"data:image/png;base64,{original_b64}",
+            'original': f"data:image/webp;base64,{original_b64}",
             'edges': f"data:image/png;base64,{edges_b64}",
             'contours': f"data:image/png;base64,{contours_b64}"
         })
