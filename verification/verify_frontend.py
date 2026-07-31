@@ -12,7 +12,7 @@ def run():
 
         # Verify initial state
         try:
-            expect(page.get_by_role("heading", name="Image Feature Extraction")).to_be_visible(timeout=5000)
+            expect(page.get_by_role("heading", name="Feature Extraction Engine")).to_be_visible(timeout=5000)
             print("Heading found.")
         except Exception as e:
             print(f"Heading not found: {e}")
@@ -20,20 +20,22 @@ def run():
             browser.close()
             return
 
-        expect(page.get_by_role("button", name="Upload & Process")).to_be_visible()
+        # Wait for input
+        page.locator('input[type="file"]').wait_for(state="attached")
 
         # Upload a file
         file_path = os.path.abspath("demo1.jpg")
         page.set_input_files('input[type="file"]', file_path)
 
+        expect(page.get_by_role("button", name="extract features ✨")).to_be_visible()
         # Click upload button
-        page.get_by_role("button", name="Upload & Process").click()
+        page.get_by_role("button", name="extract features ✨").click()
 
         # Wait for results
         try:
-            expect(page.get_by_text("Original Image")).to_be_visible(timeout=30000)
-            expect(page.get_by_text("Edges")).to_be_visible()
-            expect(page.get_by_text("Contours")).to_be_visible()
+            expect(page.get_by_text("Original Input")).to_be_visible(timeout=30000)
+            expect(page.get_by_text("Edge Map")).to_be_visible()
+            expect(page.get_by_text("Contour Overlay")).to_be_visible()
             print("Results found.")
         except Exception as e:
              print(f"Results not found: {e}")
