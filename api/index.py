@@ -60,7 +60,14 @@ def encode_image(image, ext='.png', params=None):
         _, buffer = cv2.imencode(ext, image)
     return base64.b64encode(buffer).decode('utf-8')
 
+ALLOWED_MIME_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/bmp'}
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
+app.config['MAX_CONTENT_LENGTH'] = MAX_FILE_SIZE
+
 def process_image():
+    if request.content_length and request.content_length > MAX_FILE_SIZE:
+        return jsonify({'error': 'File too large (max 5MB)'}), 413
+
     if 'image' not in request.files:
         return jsonify({'error': 'No image provided'}), 400
 
@@ -68,8 +75,15 @@ def process_image():
     if file.filename == '':
         return jsonify({'error': 'No selected file'}), 400
 
+    if file.mimetype not in ALLOWED_MIME_TYPES:
+        return jsonify({'error': 'Unsupported file type'}), 400
+
     # Read image from file
-    file_bytes = np.frombuffer(file.read(), np.uint8)
+    file_data = file.read()
+    if len(file_data) > MAX_FILE_SIZE:
+        return jsonify({'error': 'File too large (max 5MB)'}), 413
+
+    file_bytes = np.frombuffer(file_data, np.uint8)
     original_image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
 
     if original_image is None:
