@@ -7,7 +7,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=["http://localhost:8081", "http://localhost:5173", "http://127.0.0.1:8081", "http://127.0.0.1:5173"])
 
 # Global variable to store import error
 import_error = None

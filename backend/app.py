@@ -10,7 +10,7 @@ from flask_cors import CORS
 from main import preprocess_image, extract_edges, detect_contours
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=["http://localhost:8081", "http://localhost:5173", "http://127.0.0.1:8081", "http://127.0.0.1:5173"])
 
 def encode_image(image):
     """Encode image to base64 string."""
